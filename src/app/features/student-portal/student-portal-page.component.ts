@@ -45,7 +45,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           <p>Paid: <strong>{{ currency(fee.paidAmount) }}</strong></p>
           <p>Balance: <strong>{{ currency(fee.totalFee - fee.paidAmount) }}</strong></p>
           <app-status-badge [value]="fee.status" />
-          <a [routerLink]="['/fees', fee.studentId]" class="mt-2 inline-block text-xs text-brand-700 hover:underline">View fee details</a>
+          <a routerLink="/my-fees" class="mt-2 inline-block text-xs text-brand-700 hover:underline">View fee details</a>
         </div>
       </article>
     </section>

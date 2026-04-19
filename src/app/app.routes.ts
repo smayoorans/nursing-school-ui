@@ -9,6 +9,7 @@ import { StaffFormPageComponent } from './features/staff/staff-form-page.compone
 import { StaffDetailsPageComponent } from './features/staff/staff-details-page.component';
 import { FeesOverviewPageComponent } from './features/fees/fees-overview-page.component';
 import { FeeDetailsPageComponent } from './features/fees/fee-details-page.component';
+import { StudentFeesPageComponent } from './features/fees/student-fees-page.component';
 import { ResultsDashboardPageComponent } from './features/results/results-dashboard-page.component';
 import { StudentResultsPageComponent } from './features/results/student-results-page.component';
 import { OnlineExamListPageComponent } from './features/online-exams/online-exam-list-page.component';
@@ -38,6 +39,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: DashboardPageComponent, pathMatch: 'full', canActivate: [homeRedirectGuard] },
       { path: 'student-portal', component: StudentPortalPageComponent, canActivate: [studentOnlyGuard] },
+      { path: 'my-fees', component: StudentFeesPageComponent, canActivate: [studentOnlyGuard] },
       { path: 'teacher-portal', component: TeacherPortalPageComponent, canActivate: [roleGuard(['Teacher'])] },
       { path: 'dashboard', component: DashboardPageComponent, canActivate: [roleGuard(['Admin', 'Staff'])] },
       { path: 'students', component: StudentsListPageComponent, canActivate: [roleGuard(['Admin', 'Staff', 'Teacher'])] },

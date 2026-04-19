@@ -145,7 +145,7 @@ export class ShellLayoutComponent {
     {
       title: 'My Records',
       items: [
-        { label: 'My Dashboard', link: '/student-portal', icon: '▣' },
+        { label: 'My Fees', link: '/my-fees', icon: '◌' },
         { label: 'Profile', link: '/profile', icon: '⚙' }
       ]
     }

@@ -12,7 +12,6 @@ export interface AuthUser {
 }
 
 interface LoginPayload {
-  role: UserRole;
   identifier: string;
   password: string;
 }
@@ -48,61 +47,80 @@ export class AuthService {
       return { ok: false, message: 'Identifier and password are required.' };
     }
 
-    if (payload.role === 'Student') {
-      const student = this.students.getById(identifier);
-      if (!student) {
-        return { ok: false, message: 'Student ID not found. Use an existing ID (e.g. NS-2024-001).' };
-      }
+    const normalized = identifier.toLowerCase();
 
+    const student = this.students
+      .students()
+      .find((item) => item.id.toLowerCase() === normalized || item.email.toLowerCase() === normalized);
+    if (student) {
       if (payload.password !== 'student123') {
         return { ok: false, message: 'Invalid student password. Demo password: student123' };
       }
 
-      const user: AuthUser = {
+      this.setSession({
         id: student.id,
         name: `${student.firstName} ${student.lastName}`,
         role: 'Student'
-      };
-
-      this.setSession(user);
+      });
       return { ok: true };
     }
 
-    if (payload.role === 'Teacher') {
-      const account = this.teacherAccountsState().find(
-        (item) =>
-          item.staffId.toLowerCase() === identifier.toLowerCase() ||
-          item.email.toLowerCase() === identifier.toLowerCase()
-      );
-
-      if (!account) {
-        return { ok: false, message: 'Teacher account not found. Please create a teacher account first.' };
-      }
-
-      if (account.password !== payload.password) {
+    const teacher = this.teacherAccountsState().find(
+      (item) => item.staffId.toLowerCase() === normalized || item.email.toLowerCase() === normalized
+    );
+    if (teacher) {
+      if (teacher.password !== payload.password) {
         return { ok: false, message: 'Invalid teacher password.' };
       }
 
       this.setSession({
-        id: account.staffId,
-        name: account.fullName,
+        id: teacher.staffId,
+        name: teacher.fullName,
         role: 'Teacher'
       });
       return { ok: true };
     }
 
-    if (payload.password !== 'demo123') {
-      return { ok: false, message: 'Invalid password. Demo password: demo123' };
+    const staffMember = this.staff
+      .staff()
+      .find((item) => item.id.toLowerCase() === normalized || item.email.toLowerCase() === normalized);
+    if (staffMember) {
+      if (payload.password !== 'demo123') {
+        return { ok: false, message: 'Invalid staff password. Demo password: demo123' };
+      }
+
+      const inferredRole: UserRole =
+        staffMember.role === 'Teacher' || staffMember.role === 'Lecturer' ? 'Teacher' : 'Staff';
+      this.setSession({
+        id: staffMember.id,
+        name: staffMember.fullName,
+        role: inferredRole
+      });
+      return { ok: true };
     }
 
-    const user: AuthUser = {
-      id: identifier,
-      name: `${payload.role} User`,
-      role: payload.role
-    };
+    if (
+      normalized === 'admin' ||
+      normalized === 'admin@nursinglms.edu' ||
+      normalized === 'administrator'
+    ) {
+      if (payload.password !== 'demo123') {
+        return { ok: false, message: 'Invalid admin password. Demo password: demo123' };
+      }
 
-    this.setSession(user);
-    return { ok: true };
+      this.setSession({
+        id: 'ADMIN-001',
+        name: 'System Administrator',
+        role: 'Admin'
+      });
+      return { ok: true };
+    }
+
+    return {
+      ok: false,
+      message:
+        'Account not found. Use Student ID/email, Teacher account ID/email, Staff ID/email, or admin.'
+    };
   }
 
   createTeacherAccount(account: TeacherAccount): { ok: true } | { ok: false; message: string } {
